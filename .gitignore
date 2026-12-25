@@ -1,0 +1,79 @@
+# ==========================================
+# 1. C# / .NET (Arquivos de Compilação)
+# ==========================================
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Ll]og/
+[Ll]ogs/
+[Tt]est[Rr]esults/
+
+# Arquivos de cache e temporários do Visual Studio / MSBuild
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.dll
+*.exe
+*.pdb
+*.cache
+*.tmp
+*.log
+
+# Pasta oculta do Visual Studio (caso use alguma extensão que a crie)
+.vs/
+
+# ==========================================
+# 2. Visual Studio Code (VSCode)
+# ==========================================
+# Ignora a pasta .vscode, MAS mantém os arquivos de debug e tasks
+# (MUITO IMPORTANTE para debugar o SMAPI no VSCode)
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+
+# ==========================================
+# 3. SMAPI / Stardew Valley Específicos
+# ==========================================
+# Se você configurou seu .csproj para compilar direto na pasta Mods do jogo,
+# ignore o zip de release do SMAPI
+*.zip
+smapi-internal/
+savegames/
+
+# ==========================================
+# 4. Sistema Operacional (Windows / Mac / Linux)
+# ==========================================
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+._*
+.Spotlight-V100
+.Trashes
+
+# Linux
+*~
+.directory
+.Trash-*
+
+# ==========================================
+# 5. Outras IDEs (Caso mude de ideia no futuro)
+# ==========================================
+# JetBrains Rider
+.idea/
+*.sln.iml

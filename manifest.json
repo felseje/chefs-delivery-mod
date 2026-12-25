@@ -1,0 +1,12 @@
+{
+  "Name": "Chef’s Delivery",
+  "Author": "Felseje",
+  "Version": "0.1.0",
+  "Description": "Call the desert chef anywhere to order prepared meals with temporary buffs.",
+  "UniqueID": "Felseje.ChefsDelivery",
+  "EntryDll": "ChefsDelivery.dll",
+  "MinimumApiVersion": "4.0.0",
+  "UpdateKeys": [
+    "GitHub:felseje/chefs-delivery-mod"
+  ]
+}
