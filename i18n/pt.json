@@ -1,0 +1,25 @@
+{
+    "log.init": "Inicializando o mod Chef's Delivery...",
+    "log.init.success": "O mod Chef's Delivery foi inicializado com sucesso!",
+
+    "log.gmcm.not-detected": "Generic Mod Config Menu não detectado; configuração via menu não registrada.",
+    "log.item.create-failed": "O item '{{itemId}}' não pôde ser criado e foi ignorado.",
+    "log.menu.no-valid-items": "Nenhum item válido para o menu. Ele não será aberto.",
+    "log.unlock.recipe": "O {{player}} desbloqueou a receita {{recipe}}.",
+    "recipe.chefs_totem": "Totem do Chef",
+    "mail.chefs_totem": "Robin:Oi!^^Encontrei um totem culinário bem estranho no Deserto de Calico... talvez interesse a você.^Se quiser, passe na loja mais tarde - estou vendendo a receita!^^-Robin",
+
+    "dish.deep_delvers_stew.name": "Ensopado do Explorador das Profundezas",
+    "dish.deep_delvers_stew.description": "Um ensopado reforçado, favorito entre os mineradores experientes. Dá energia para cavar fundo e encontrar grandes riquezas!",
+    "dish.bountiful_harvest_pie.name": "Torta da Colheita Abundante",
+    "dish.bountiful_harvest_pie.description": "Uma torta dourada, recheada com as dádivas da terra. O segredo de todo fazendeiro para um dia produtivo!",
+    "dish.tidal_feast.name": "Banquete das Marés",
+    "dish.tidal_feast.description": "Um banquete digno do próprio oceano. Dizem que traz sorte a qualquer um que lance sua linha!",
+    "dish.enchanted_forest_picnic.name": "Piquenique da Floresta Encantada",
+    "dish.enchanted_forest_picnic.description": "Uma iguaria mágica da floresta, repleta das bênçãos da natureza. Perfeita para quem gosta de explorar além dos caminhos conhecidos!",
+    "dish.braveheart_soup.name": "Sopa do Coração Valente",
+    "dish.braveheart_soup.description": "Uma tigela fumegante de coragem! Fortalece o corpo e o espírito para enfrentar até as aventuras mais perigosas.",
+
+    "config.open-menu-key.name": "Abrir menu do chef",
+    "config.open-menu-key.description": "Pressione esta tecla para chamar o chef do deserto e pedir uma refeição."
+}
