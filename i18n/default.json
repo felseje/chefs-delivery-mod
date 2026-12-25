@@ -1,0 +1,36 @@
+{
+    "log.init": "Initializing the mod Chef's Delivery...",
+    "log.init.success": "Chef's Delivery mod has been successfully initialized!",
+    "log.init.fail": "Failed to initialize the mod Chef's Delivery.",
+
+    "log.gmcm.not-detected": "Generic Mod Config Menu not detected; in-game config menu was not registered.",
+    "log.item.create-failed": "Item '{{itemId}}' could not be created and was skipped.",
+    "log.menu.no-valid-items": "No valid items available for the menu. It will not be opened.",
+
+    "log.letter.schedule.skip": "Skipping letter scheduling because Json Assets is not ready yet.",
+    "log.letter.schedule.pending": "Letter is already delivered or waiting in mailbox of the player {{player}}.",
+    "log.letter.schedule.success": "Letter {{letter}} was scheduled for delivery tomorrow.",
+    "log.letter.schedule.fail": "Failed to schedule letter {{letter}} to player {{player}}.",
+    "log.letter.content.empty": "Letter {{letter}} has no content.",
+
+    "log.player_relationship_level.robin.match": "...",
+    "log.player_relationship_level.robin.mismatch": "{{player}} needs at least one heart in the friendship level with Robin to receive the letter.",
+
+    "log.unlock.recipe": "{{player}} unlocked the {{recipe}} recipe.",
+    "recipe.chefs_totem": "Chef's Totem",
+    "mail.chefs_totem": "Robin:Hey!^^I found a pretty strange cooking totem out in the Calico Desert... thought it might interest you.^If you'd like, stop by the shop later - I'm selling the recipe!^^-Robin",
+
+    "dish.deep_delvers_stew.name": "Deep Delver's Stew",
+    "dish.deep_delvers_stew.description": "A hearty stew favored by seasoned miners. Keeps you digging deep and striking rich!",
+    "dish.bountiful_harvest_pie.name": "Bountiful Harvest Pie",
+    "dish.bountiful_harvest_pie.description": "A golden pie packed with the bounty of the land. A farmer's secret to a fruitful day!",
+    "dish.tidal_feast.name": "Tidal Feast",
+    "dish.tidal_feast.description": "A feast worthy of the ocean itself. Said to bring luck to anyone casting a line!",
+    "dish.enchanted_forest_picnic.name": "Enchanted Forest Picnic",
+    "dish.enchanted_forest_picnic.description": "A magical woodland treat infused with nature's blessings. Perfect for wandering off the beaten path!",
+    "dish.braveheart_soup.name": "Braveheart Soup",
+    "dish.braveheart_soup.description": "A steaming bowl of courage! Fortifies the body and spirit for even the toughest adventures.",
+
+    "config.open-menu-key.name": "Open chef's menu",
+    "config.open-menu-key.description": "Press this key to call the desert chef and order a meal."
+}
