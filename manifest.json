@@ -1,7 +1,7 @@
 {
   "Name": "Chef’s Delivery",
   "Author": "Felseje",
-  "Version": "0.1.0",
+  "Version": "0.1.1",
   "Description": "Call the desert chef anywhere to order prepared meals with temporary buffs.",
   "UniqueID": "Felseje.ChefsDelivery",
   "EntryDll": "ChefsDelivery.dll",
