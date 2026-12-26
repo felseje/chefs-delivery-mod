@@ -37,4 +37,4 @@ game's Mods folder.
 English (`default.json`) · Português (`pt.json`)
 
 ---
-Made with care by [Felseje](https://github.com/felseje/chefs-delivery-mod) · v0.1.0
+Made with care by [Felseje](https://github.com/felseje/chefs-delivery-mod) · v0.1.2

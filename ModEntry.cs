@@ -144,14 +144,20 @@ internal sealed class ModEntry : Mod
 
     private void OnMenuChanged(object? sender, MenuChangedEventArgs e)
     {
-        if (e.NewMenu is BobberBar bobberBar)
+        if (e.NewMenu is not BobberBar bobberBar)
         {
-            if (Game1.player.buffs.IsApplied("TidalFeast_Buff"))
-            {
-                bobberBar.bobberBarHeight = Math.Min((int)(bobberBar.bobberBarHeight * 4.25f), 568);
-                bobberBar.bobberBarPos = 568 - bobberBar.bobberBarHeight;
-            }
+            return;
         }
+
+        Game1.player.buffs.AppliedBuffs.TryGetValue("food", out var food);
+
+        if (food?.source != Dishes[2].ItemId) // TidalFeast
+        {
+            return;
+        }
+
+        bobberBar.bobberBarHeight = Math.Min((int)(bobberBar.bobberBarHeight * 1.45f), 568);
+        bobberBar.bobberBarPos = 568 - bobberBar.bobberBarHeight;
     }
 
     private void OpenChefsMenu()
