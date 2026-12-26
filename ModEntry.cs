@@ -148,7 +148,7 @@ internal sealed class ModEntry : Mod
         {
             if (Game1.player.buffs.IsApplied("TidalFeast_Buff"))
             {
-                bobberBar.bobberBarHeight = Math.Min((int)(bobberBar.bobberBarHeight * 2.5f), 568);
+                bobberBar.bobberBarHeight = Math.Min((int)(bobberBar.bobberBarHeight * 4.25f), 568);
                 bobberBar.bobberBarPos = 568 - bobberBar.bobberBarHeight;
             }
         }
