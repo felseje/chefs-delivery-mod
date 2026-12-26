@@ -1,7 +1,8 @@
 namespace ChefsDelivery;
 
-using System.Collections.Generic;
+using System;
 using System.Linq;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
@@ -48,6 +49,7 @@ internal sealed class ModEntry : Mod
         helper.Events.Content.AssetRequested += OnAssetRequested;
         helper.Events.Content.LocaleChanged += OnLocaleChanged;
         helper.Events.GameLoop.GameLaunched += OnGameLaunched;
+        helper.Events.Display.MenuChanged += OnMenuChanged;
     }
 
     private void OnGameLaunched(object? sender, GameLaunchedEventArgs e)
@@ -138,6 +140,18 @@ internal sealed class ModEntry : Mod
         }
 
         OpenChefsMenu();
+    }
+
+    private void OnMenuChanged(object? sender, MenuChangedEventArgs e)
+    {
+        if (e.NewMenu is BobberBar bobberBar)
+        {
+            if (Game1.player.buffs.IsApplied("TidalFeast_Buff"))
+            {
+                bobberBar.bobberBarHeight = Math.Min((int)(bobberBar.bobberBarHeight * 4.25f), 568);
+                bobberBar.bobberBarPos = 568 - bobberBar.bobberBarHeight;
+            }
+        }
     }
 
     private void OpenChefsMenu()
