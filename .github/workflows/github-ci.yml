@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/checkout@v5
+        with:
+          repository: StardewModders/mod-reference-assemblies
+          ref: SDV1.6.15-SMAPI4.4.0
+          path: .game-ref
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Build and Package the Mod
+        run: >
+          dotnet build ChefsDelivery.csproj
+          --configuration Release
+          -p:GamePath="$GITHUB_WORKSPACE/.game-ref"
+          -p:Version="${GITHUB_REF_NAME#v}"
+          -p:EnableModDeploy=false
+          -p:EnableModZip=true
+          -p:ModZipPath="$GITHUB_WORKSPACE/dist"
+
+      - name: Publishing the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" dist/*.zip
+          --title "$GITHUB_REF_NAME"
+          --generate-notes
+          --verify-tag

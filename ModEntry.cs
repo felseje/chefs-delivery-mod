@@ -7,6 +7,7 @@ using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
+using StardewValley.Buffs;
 using StardewValley.GameData.Buffs;
 using StardewValley.GameData.Objects;
 using StardewValley.Menus;
@@ -20,23 +21,17 @@ internal sealed class ModEntry : Mod
     private LogHelper _log = null!;
     private ModConfig _config = null!;
     private TranslationHelper _translation = null!;
+    private const int ExtraHorseSpeed = 7;
+
+    private string HorseBuffId => $"{ModManifest.UniqueID}_HorseBonus";
 
     internal static readonly Dish[] Dishes =
     [
-        new("DeepDelversStew", 0, 5000, 125, 480,
-            new BuffAttributesData { LuckLevel = 1, Attack = 2, MiningLevel = 3, MagneticRadius = 160 }),
-
-        new("BountifulHarvestPie", 1, 5000, 50, 480,
-            new BuffAttributesData { FarmingLevel = 2, ForagingLevel = 2, Speed = 2, MagneticRadius = 256 }),
-
-        new("TidalFeast", 2, 1000, 25, 240,
-            new BuffAttributesData { LuckLevel = 3, FishingLevel = 3 }),
-
-        new("EnchantedForestPicnic", 3, 2500, 75, 240,
-            new BuffAttributesData { LuckLevel = 1, Speed = 2, ForagingLevel = 2, MagneticRadius = 192 }),
-
-        new("BraveheartSoup", 4, 7500, 150, 480,
-            new BuffAttributesData { Speed = 2, Defense = 2, Immunity = 2, MaxStamina = 330 })
+        new("TidalFeast", 2, 2500, 25, 258, new BuffAttributesData { LuckLevel = 3, FishingLevel = 3 }),
+        new("EnchantedForestPicnic", 3, 2500, 75, 343, new BuffAttributesData { LuckLevel = 1, Speed = 2, ForagingLevel = 2, MagneticRadius = 192 }),
+        new("DeepDelversStew", 0, 5000, 125, 429, new BuffAttributesData { LuckLevel = 1, Attack = 2, MiningLevel = 3, MagneticRadius = 160 }),
+        new("BountifulHarvestPie", 1, 7500, 50, 429, new BuffAttributesData { FarmingLevel = 2, ForagingLevel = 2, Speed = 2, MagneticRadius = 256 }),
+        new("BraveheartSoup", 4, 10000, 150, 686, new BuffAttributesData { LuckLevel = 1, Defense = 2, Speed = 2, Immunity = 3, MaxStamina = 330 })
     ];
 
     public override void Entry(IModHelper helper)
@@ -50,6 +45,7 @@ internal sealed class ModEntry : Mod
         helper.Events.Content.LocaleChanged += OnLocaleChanged;
         helper.Events.GameLoop.GameLaunched += OnGameLaunched;
         helper.Events.Display.MenuChanged += OnMenuChanged;
+        helper.Events.GameLoop.UpdateTicked += OnUpdateTicked;
     }
 
     private void OnGameLaunched(object? sender, GameLaunchedEventArgs e)
@@ -149,15 +145,44 @@ internal sealed class ModEntry : Mod
             return;
         }
 
-        Game1.player.buffs.AppliedBuffs.TryGetValue("food", out var food);
-
-        if (food?.source != Dishes[2].ItemId) // TidalFeast
+        if (FoodBuffHelper.HasActiveDish(Game1.player, Dishes[0].ItemId) is false) // TidalFeast
         {
             return;
         }
 
         bobberBar.bobberBarHeight = Math.Min((int)(bobberBar.bobberBarHeight * 1.45f), 568);
         bobberBar.bobberBarPos = 568 - bobberBar.bobberBarHeight;
+    }
+
+    private void OnUpdateTicked(object? sender, UpdateTickedEventArgs e)
+    {
+        if (!Context.IsWorldReady)
+        {
+            return;
+        }
+
+        var player = Game1.player;
+
+        bool shouldHaveBonus = player.isRidingHorse()
+            && (FoodBuffHelper.HasActiveDish(player, Dishes[3].ItemId)      // BountifulHarvestPie
+                || FoodBuffHelper.HasActiveDish(player, Dishes[4].ItemId)); // BraveheartSoup
+
+        bool hasBonus = player.hasBuff(HorseBuffId);
+
+        if (shouldHaveBonus && !hasBonus)
+        {
+            player.applyBuff(new Buff(
+                id: HorseBuffId,
+                duration: Buff.ENDLESS,
+                effects: new BuffEffects { Speed = { ExtraHorseSpeed } })
+            {
+                visible = false
+            });
+        }
+        else if (!shouldHaveBonus && hasBonus)
+        {
+            player.buffs.Remove(HorseBuffId);
+        }
     }
 
     private void OpenChefsMenu()
