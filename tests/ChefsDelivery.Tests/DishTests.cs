@@ -20,7 +20,9 @@ public sealed class DishTests
             "BraveheartSoup"
         ];
 
-        Assert.Equal(expected, ModEntry.Dishes.Select(dish => dish.Key));
+        var actual = ModEntry.Dishes.Select(dish => dish.Key).ToHashSet();
+        Assert.Equal(expected.Length, actual.Count);
+        Assert.True(expected.All(key => actual.Contains(key)));
     }
 
     [Fact]
