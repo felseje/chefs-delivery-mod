@@ -13,13 +13,16 @@ public sealed class LogHelperTests
     [InlineData("Info", LogLevel.Info)]
     [InlineData("Warn", LogLevel.Warn)]
     [InlineData("Error", LogLevel.Error)]
-    public void LogMethods_ForwardMessageAndLevel(string methodName, LogLevel expectedLevel)
+    public void LogMethodsForwardMessageAndLevel(string methodName, LogLevel expectedLevel)
     {
+        // Arrange
         var monitor = new Mock<IMonitor>();
         var log = new LogHelper(monitor.Object);
 
+        // Act
         typeof(LogHelper).GetMethod(methodName)!.Invoke(log, ["message"]);
 
+        // Assert
         monitor.Verify(m => m.Log("message", expectedLevel), Times.Once);
     }
 }

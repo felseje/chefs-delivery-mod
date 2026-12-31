@@ -6,6 +6,7 @@
     "log.gmcm.not-detected": "Generic Mod Config Menu not detected; in-game config menu was not registered.",
     "log.item.create-failed": "Item '{{itemId}}' could not be created and was skipped.",
     "log.menu.no-valid-items": "No valid items available for the menu. It will not be opened.",
+    "log.horse-music.load-failed": "Failed to load horse music: {{error}}.",
 
     "log.letter.schedule.skip": "Skipping letter scheduling because Json Assets is not ready yet.",
     "log.letter.schedule.pending": "Letter is already delivered or waiting in mailbox of the player {{player}}.",
@@ -32,5 +33,12 @@
     "dish.braveheart_soup.description": "A steaming bowl of courage! Fortifies the body and spirit for even the toughest adventures.",
 
     "config.open-menu-key.name": "Open chef's menu",
-    "config.open-menu-key.description": "Press this key to call the desert chef and order a meal."
+    "config.open-menu-key.description": "Press this key to call the desert chef and order a meal.",
+    "config.horse-music.name": "Horse Music",
+    "config.horse-music.description": "Enable or disable the special music while riding a horse with an active horse bonus.",
+    "config.dish.tidal-feast-price": "Tidal Feast Price",
+    "config.dish.enchanted-forest-picnic-price": "Enchanted Forest Picnic Price",
+    "config.dish.deep-delvers-stew-price": "Deep Delver's Stew Price",
+    "config.dish.bountiful-harvest-pie-price": "Bountiful Harvest Pie Price",
+    "config.dish.braveheart-soup-price": "Braveheart Soup Price"
 }

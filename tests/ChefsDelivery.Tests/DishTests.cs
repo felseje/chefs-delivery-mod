@@ -9,8 +9,9 @@ using Xunit;
 public sealed class DishTests
 {
     [Fact]
-    public void Dishes_ContainExpectedKeys()
+    public void DishesContainExpectedKeys()
     {
+        // Arrange
         string[] expected =
         [
             "DeepDelversStew",
@@ -20,48 +21,97 @@ public sealed class DishTests
             "BraveheartSoup"
         ];
 
-        var actual = ModEntry.Dishes.Select(dish => dish.Key).ToHashSet();
-        Assert.Equal(expected.Length, actual.Count);
-        Assert.True(expected.All(key => actual.Contains(key)));
+        // Act
+        var actualKeys = ModEntry.Dishes.Select(dish => dish.Key).ToHashSet();
+
+        // Assert
+        Assert.Equal(expected.Length, actualKeys.Count);
+        Assert.True(expected.All(key => actualKeys.Contains(key)));
     }
 
     [Fact]
-    public void ItemId_PrefixesKey()
+    public void ItemIdPrefixesKey()
     {
-        Assert.All(ModEntry.Dishes, dish => Assert.Equal("chefsdelivery_" + dish.Key, dish.ItemId));
+        // Arrange
+
+        // Act
+        var prefixed = ModEntry.Dishes
+            .Select(dish => dish.ItemId == "chefsdelivery_" + dish.Key)
+            .ToArray();
+
+        // Assert
+        Assert.True(prefixed.Length > 0);
+        Assert.True(prefixed.All(isPrefixed => isPrefixed));
     }
 
     [Fact]
-    public void Dishes_HaveUniqueKeysAndItemIds()
+    public void DishesHaveUniqueKeysAndItemIds()
     {
-        Assert.Equal(ModEntry.Dishes.Length, ModEntry.Dishes.Select(dish => dish.Key).Distinct().Count());
-        Assert.Equal(ModEntry.Dishes.Length, ModEntry.Dishes.Select(dish => dish.ItemId).Distinct().Count());
+        // Arrange
+
+        // Act
+        var distinctKeys = ModEntry.Dishes.Select(dish => dish.Key).Distinct().Count();
+        var distinctItemIds = ModEntry.Dishes.Select(dish => dish.ItemId).Distinct().Count();
+
+        // Assert
+        Assert.Equal(ModEntry.Dishes.Length, distinctKeys);
+        Assert.Equal(ModEntry.Dishes.Length, distinctItemIds);
     }
 
     [Fact]
-    public void Dishes_HaveValidValuesAndAtLeastOneBuff()
+    public void DishesHaveValidValuesAndAtLeastOneBuff()
     {
+        // Arrange
         var numericTypes = new[] { typeof(int), typeof(int?), typeof(float), typeof(float?) };
         var buffFields = typeof(BuffAttributesData)
             .GetFields(BindingFlags.Public | BindingFlags.Instance)
             .Where(field => numericTypes.Contains(field.FieldType))
             .ToArray();
 
-        Assert.NotEmpty(buffFields);
+        // Act
+        var allDishesValid = true;
+        var allDishesHaveBuff = true;
 
         foreach (var dish in ModEntry.Dishes)
         {
-            Assert.True(dish.SpriteIndex >= 0);
-            Assert.True(dish.ShopPrice > 0);
-            Assert.True(dish.Edibility > 0);
-            Assert.True(dish.BuffDuration > 0);
-            Assert.NotNull(dish.Buff);
+            if (dish.SpriteIndex < 0)
+            {
+                allDishesValid = false;
+            }
+
+            if (dish.ShopPrice <= 0)
+            {
+                allDishesValid = false;
+            }
+
+            if (dish.Edibility <= 0)
+            {
+                allDishesValid = false;
+            }
+
+            if (dish.BuffDuration <= 0)
+            {
+                allDishesValid = false;
+            }
+
+            if (dish.Buff is null)
+            {
+                allDishesHaveBuff = false;
+            }
 
             var buffValues = buffFields
                 .Select(field => field.GetValue(dish.Buff))
                 .Where(value => value is not null)
                 .Select(Convert.ToSingle);
-            Assert.Contains(buffValues, value => value > 0);
+
+            if (!buffValues.Any(value => value > 0))
+            {
+                allDishesHaveBuff = false;
+            }
         }
+
+        // Assert
+        Assert.True(allDishesValid);
+        Assert.True(allDishesHaveBuff);
     }
 }

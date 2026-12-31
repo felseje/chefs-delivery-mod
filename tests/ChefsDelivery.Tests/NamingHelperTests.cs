@@ -15,14 +15,26 @@ public sealed class NamingHelperTests
     [InlineData("A", "a")]
     [InlineData("XMLParser", "xml_parser")]
     [InlineData("ABc", "a_bc")]
-    public void ToSnakeCase_ConvertsKey(string key, string expected)
+    public void ToSnakeCaseConvertsKey(string key, string expected)
     {
-        Assert.Equal(expected, NamingHelper.ToSnakeCase(key));
+        // Arrange
+
+        // Act
+        var actual = NamingHelper.ToSnakeCase(key);
+
+        // Assert
+        Assert.Equal(expected, actual);
     }
 
     [Fact]
-    public void ToSnakeCase_NullKey_ReturnsNull()
+    public void ToSnakeCaseNullKeyReturnsNull()
     {
-        Assert.Null(NamingHelper.ToSnakeCase(null!));
+        // Arrange
+
+        // Act
+        var actual = NamingHelper.ToSnakeCase(null!);
+
+        // Assert
+        Assert.Null(actual);
     }
 }
