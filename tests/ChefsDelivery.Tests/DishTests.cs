@@ -3,6 +3,7 @@ namespace ChefsDelivery.Tests;
 using System;
 using System.Linq;
 using System.Reflection;
+using ChefsDelivery.Models;
 using StardewValley.GameData.Buffs;
 using Xunit;
 
@@ -22,7 +23,7 @@ public sealed class DishTests
         ];
 
         // Act
-        var actualKeys = ModEntry.Dishes.Select(dish => dish.Key).ToHashSet();
+        var actualKeys = DishCatalog.Dishes.Select(dish => dish.Key).ToHashSet();
 
         // Assert
         Assert.Equal(expected.Length, actualKeys.Count);
@@ -35,7 +36,7 @@ public sealed class DishTests
         // Arrange
 
         // Act
-        var prefixed = ModEntry.Dishes
+        var prefixed = DishCatalog.Dishes
             .Select(dish => dish.ItemId == "chefsdelivery_" + dish.Key)
             .ToArray();
 
@@ -50,12 +51,12 @@ public sealed class DishTests
         // Arrange
 
         // Act
-        var distinctKeys = ModEntry.Dishes.Select(dish => dish.Key).Distinct().Count();
-        var distinctItemIds = ModEntry.Dishes.Select(dish => dish.ItemId).Distinct().Count();
+        var distinctKeys = DishCatalog.Dishes.Select(dish => dish.Key).Distinct().Count();
+        var distinctItemIds = DishCatalog.Dishes.Select(dish => dish.ItemId).Distinct().Count();
 
         // Assert
-        Assert.Equal(ModEntry.Dishes.Length, distinctKeys);
-        Assert.Equal(ModEntry.Dishes.Length, distinctItemIds);
+        Assert.Equal(DishCatalog.Dishes.Length, distinctKeys);
+        Assert.Equal(DishCatalog.Dishes.Length, distinctItemIds);
     }
 
     [Fact]
@@ -72,7 +73,7 @@ public sealed class DishTests
         var allDishesValid = true;
         var allDishesHaveBuff = true;
 
-        foreach (var dish in ModEntry.Dishes)
+        foreach (var dish in DishCatalog.Dishes)
         {
             if (dish.SpriteIndex < 0)
             {

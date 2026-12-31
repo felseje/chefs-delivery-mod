@@ -1,15 +1,12 @@
 namespace ChefsDelivery;
 
-using System;
 using System.IO;
 using System.Linq;
-using System.Collections.Generic;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.GameData;
-using StardewValley.Buffs;
 using StardewValley.GameData.Buffs;
 using StardewValley.GameData.Objects;
 using StardewValley.Menus;
@@ -23,27 +20,20 @@ internal sealed class ModEntry : Mod
     private LogHelper _log = null!;
     private ModConfig _config = null!;
     private TranslationHelper _translation = null!;
-    private bool _horseMusicActive;
-    private int _fadeTicksLeft;
-    private string HorseCueId => $"{ModManifest.UniqueID}_HorseMusic";
-    private string HorseBuffId => $"{ModManifest.UniqueID}_HorseBonus";
-    private const int ExtraHorseSpeed = 7;
-    private const int FadeOutTicks = 15; // 60 ticks = 1 segundo
+    private HorseMusicHelper _horseMusic = null!;
 
-    internal static readonly Dish[] Dishes =
-    [
-        new("TidalFeast", 2, 2500, 25, 258, new BuffAttributesData { LuckLevel = 3, FishingLevel = 3 }),
-        new("EnchantedForestPicnic", 3, 2500, 75, 343, new BuffAttributesData { LuckLevel = 1, Speed = 2, ForagingLevel = 2, MagneticRadius = 192 }),
-        new("DeepDelversStew", 0, 5000, 125, 429, new BuffAttributesData { LuckLevel = 1, Attack = 2, MiningLevel = 3, MagneticRadius = 160 }),
-        new("BountifulHarvestPie", 1, 7500, 50, 429, new BuffAttributesData { FarmingLevel = 2, ForagingLevel = 2, Speed = 2, MagneticRadius = 256 }),
-        new("BraveheartSoup", 4, 10000, 150, 686, new BuffAttributesData { LuckLevel = 1, Defense = 2, Speed = 2, Immunity = 3, MaxStamina = 330 })
-    ];
+    private const string HorseCueIdSuffix = "_HorseMusic";
+    private const string HorseBuffIdSuffix = "_HorseBonus";
 
     public override void Entry(IModHelper helper)
     {
         _log = new LogHelper(this.Monitor);
         _config = helper.ReadConfig<ModConfig>();
         _translation = new TranslationHelper(helper.Translation);
+
+        string horseCueId = $"{ModManifest.UniqueID}{HorseCueIdSuffix}";
+        string horseBuffId = $"{ModManifest.UniqueID}{HorseBuffIdSuffix}";
+        _horseMusic = new HorseMusicHelper(horseCueId, horseBuffId);
 
         helper.Events.Input.ButtonPressed += OnButtonPressed;
         helper.Events.Content.AssetRequested += OnAssetRequested;
@@ -82,7 +72,6 @@ internal sealed class ModEntry : Mod
             tooltip: () => Helper.Translation.Get("config.open-menu-key.description")
         );
 
-
         api.AddBoolOption(
             manifest: ModManifest,
             getValue: () => _config.EnableHorseMusic,
@@ -91,6 +80,11 @@ internal sealed class ModEntry : Mod
             tooltip: () => Helper.Translation.Get("config.horse-music.description")
         );
 
+        RegisterDishPriceOptions(api);
+    }
+
+    private void RegisterDishPriceOptions(IGenericModConfigMenuApi api)
+    {
         // Tidal Feast
         api.AddNumberOption(
             manifest: ModManifest,
@@ -98,7 +92,7 @@ internal sealed class ModEntry : Mod
             setValue: value => _config.TidalFeastPrice = value,
             name: () => Helper.Translation.Get("config.dish.tidal-feast-price"),
             min: 250,
-            max: 1000000,
+            max: 250000,
             interval: 250
         );
 
@@ -109,7 +103,7 @@ internal sealed class ModEntry : Mod
             setValue: value => _config.EnchantedForestPicnicPrice = value,
             name: () => Helper.Translation.Get("config.dish.enchanted-forest-picnic-price"),
             min: 250,
-            max: 1000000,
+            max: 250000,
             interval: 250
         );
 
@@ -120,7 +114,7 @@ internal sealed class ModEntry : Mod
             setValue: value => _config.DeepDelversStewPrice = value,
             name: () => Helper.Translation.Get("config.dish.deep-delvers-stew-price"),
             min: 500,
-            max: 1000000,
+            max: 500000,
             interval: 500
         );
 
@@ -131,7 +125,7 @@ internal sealed class ModEntry : Mod
             setValue: value => _config.BountifulHarvestPiePrice = value,
             name: () => Helper.Translation.Get("config.dish.bountiful-harvest-pie-price"),
             min: 750,
-            max: 1000000,
+            max: 750000,
             interval: 250
         );
 
@@ -145,7 +139,6 @@ internal sealed class ModEntry : Mod
             max: 1000000,
             interval: 500
         );
-
     }
 
     private void OnLocaleChanged(object? sender, LocaleChangedEventArgs e)
@@ -155,7 +148,7 @@ internal sealed class ModEntry : Mod
 
     private void OnAssetRequested(object? sender, AssetRequestedEventArgs e)
     {
-        foreach (var dish in Dishes.Where(dish => e.NameWithoutLocale.IsEquivalentTo(GetTextureAsset(dish))))
+        foreach (var dish in DishCatalog.Dishes.Where(dish => e.NameWithoutLocale.IsEquivalentTo(DishCatalog.GetTextureAsset(dish))))
         {
             e.LoadFromModFile<Texture2D>($"assets/{NamingHelper.ToSnakeCase(dish.Key)}.png", AssetLoadPriority.Medium);
         }
@@ -165,9 +158,9 @@ internal sealed class ModEntry : Mod
             e.Edit(asset =>
             {
                 var data = asset.AsDictionary<string, AudioCueData>().Data;
-                data[HorseCueId] = new AudioCueData
+                data[$"{ModManifest.UniqueID}{HorseCueIdSuffix}"] = new AudioCueData
                 {
-                    Id = HorseCueId,
+                    Id = $"{ModManifest.UniqueID}{HorseCueIdSuffix}",
                     Category = "Music",
                     FilePaths = [Path.Combine(Helper.DirectoryPath, "assets", "william_tell_overture_finale_v3.ogg")],
                     StreamedVorbis = true,
@@ -186,7 +179,7 @@ internal sealed class ModEntry : Mod
         {
             var data = asset.AsDictionary<string, ObjectData>().Data;
 
-            foreach (var dish in Dishes)
+            foreach (var dish in DishCatalog.Dishes)
             {
                 var dishKey = NamingHelper.ToSnakeCase(dish.Key);
 
@@ -197,8 +190,8 @@ internal sealed class ModEntry : Mod
                     Description = Helper.Translation.Get($"dish.{dishKey}.description"),
                     Type = "Cooking",
                     Category = SObject.CookingCategory,
-                    Price = GetDishPrice(dish) / 2,
-                    Texture = GetTextureAsset(dish),
+                    Price = DishPriceResolver.GetDishPrice(dish, _config) / 2,
+                    Texture = DishCatalog.GetTextureAsset(dish),
                     SpriteIndex = 0,
                     Edibility = dish.Edibility,
                     Buffs =
@@ -227,7 +220,11 @@ internal sealed class ModEntry : Mod
             return;
         }
 
-        OpenChefsMenu();
+        OrderMenuHelper.OpenChefsMenu(
+            DishCatalog.Dishes,
+            dish => DishPriceResolver.GetDishPrice(dish, _config),
+            _log,
+            _translation);
     }
 
     private void OnMenuChanged(object? sender, MenuChangedEventArgs e)
@@ -237,7 +234,7 @@ internal sealed class ModEntry : Mod
             return;
         }
 
-        if (FoodBuffHelper.HasActiveDish(Game1.player, Dishes[0].ItemId) is false) // TidalFeast
+        if (FoodBuffHelper.HasActiveDish(Game1.player, DishCatalog.Dishes[0].ItemId) is false) // TidalFeast
         {
             return;
         }
@@ -250,7 +247,7 @@ internal sealed class ModEntry : Mod
     {
         if (!Context.IsWorldReady)
         {
-            StopHorseMusic();
+            _horseMusic.Stop();
             return;
         }
 
@@ -258,138 +255,13 @@ internal sealed class ModEntry : Mod
 
         bool shouldHaveBonus = ModRules.HasHorseBonus(
             isRiding: player.isRidingHorse(),
-            hasPie: FoodBuffHelper.HasActiveDish(player, Dishes[3].ItemId),   // BountifulHarvestPie
-            hasSoup: FoodBuffHelper.HasActiveDish(player, Dishes[4].ItemId)); // BraveheartSoup
+            hasPie: FoodBuffHelper.HasActiveDish(player, DishCatalog.Dishes[3].ItemId),   // BountifulHarvestPie
+            hasSoup: FoodBuffHelper.HasActiveDish(player, DishCatalog.Dishes[4].ItemId)); // BraveheartSoup
 
-        bool hasBonus = player.hasBuff(HorseBuffId);
-
-        if (shouldHaveBonus && !hasBonus)
-        {
-            player.applyBuff(new Buff(
-                id: HorseBuffId,
-                duration: Buff.ENDLESS,
-                effects: new BuffEffects { Speed = { ExtraHorseSpeed } })
-            {
-                visible = false
-            });
-        }
-        else if (!shouldHaveBonus && hasBonus)
-        {
-            player.buffs.Remove(HorseBuffId);
-        }
-
-        if (shouldHaveBonus && _config.EnableHorseMusic)
-        {
-            EnsureHorseMusicPlaying();
-        }
-        else
-        {
-            FadeOutHorseMusic();
-        }
-    }
-
-    private void EnsureHorseMusicPlaying()
-    {
-        if (_horseMusicActive)
-        {
-            // Montou de novo no meio do fade: volta ao volume cheio.
-            if (_fadeTicksLeft > 0)
-            {
-                _fadeTicksLeft = 0;
-                SetHorseMusicVolume(1f);
-            }
-
-            return;
-        }
-
-        Game1.changeMusicTrack(HorseCueId, track_interruptable: false, MusicContext.MusicPlayer);
-        _horseMusicActive = true;
-    }
-
-    private void FadeOutHorseMusic()
-    {
-        if (!_horseMusicActive)
-        {
-            return;
-        }
-
-        if (_fadeTicksLeft == 0)
-        {
-            _fadeTicksLeft = FadeOutTicks;
-        }
-
-        _fadeTicksLeft--;
-        SetHorseMusicVolume(_fadeTicksLeft / (float)FadeOutTicks);
-
-        if (_fadeTicksLeft == 0)
-        {
-            StopHorseMusic();
-        }
-    }
-
-    private void SetHorseMusicVolume(float volume)
-    {
-        // Só mexe no volume se a faixa tocando for a do cavalo.
-        if (Game1.currentSong is { } song && song.Name == HorseCueId)
-        {
-            song.Volume = volume;
-        }
-    }
-
-    private void StopHorseMusic()
-    {
-        if (!_horseMusicActive)
-        {
-            return;
-        }
-
-        Game1.stopMusicTrack(MusicContext.MusicPlayer);
-        _horseMusicActive = false;
-        _fadeTicksLeft = 0;
-    }
-
-    private void OpenChefsMenu()
-    {
-        var stock = new Dictionary<ISalable, ItemStockInformation>();
-
-        foreach (var dish in Dishes)
-        {
-            if (ItemRegistry.Create("(O)" + dish.ItemId, allowNull: true) is not { } item)
-            {
-                _log.Warn(_translation.Get("log.item.create-failed", new { itemId = dish.ItemId }));
-                continue;
-            }
-
-            stock[item] = new ItemStockInformation(GetDishPrice(dish), ShopMenu.infiniteStock);
-        }
-
-        if (stock.Count == 0)
-        {
-            _log.Error(_translation.Get("log.menu.no-valid-items"));
-            return;
-        }
-
-        Game1.activeClickableMenu = new ShopMenu("ChefsDeliveryShop", stock, 0);
-    }
-
-    private static string GetTextureAsset(Dish dish)
-    {
-        return $"Mods/ChefsDelivery/{dish.Key}";
-    }
-
-
-    private int GetDishPrice(Dish dish)
-    {
-        int price = dish.Key switch
-        {
-            "TidalFeast" => _config.TidalFeastPrice,
-            "EnchantedForestPicnic" => _config.EnchantedForestPicnicPrice,
-            "DeepDelversStew" => _config.DeepDelversStewPrice,
-            "BountifulHarvestPie" => _config.BountifulHarvestPiePrice,
-            "BraveheartSoup" => _config.BraveheartSoupPrice,
-            _ => dish.ShopPrice
-        };
-
-        return Math.Max(0, price);
+        _horseMusic.Update(
+            shouldHaveBonus: shouldHaveBonus,
+            enableHorseMusic: _config.EnableHorseMusic,
+            player: player
+        );
     }
 }

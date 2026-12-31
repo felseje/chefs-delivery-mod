@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using ChefsDelivery.Helpers;
+using ChefsDelivery.Models;
 using Xunit;
 
 public sealed class ContentTests
@@ -92,7 +93,7 @@ public sealed class ContentTests
         Assert.True(hasConfigNameKey);
         Assert.True(hasConfigDescriptionKey);
 
-        foreach (var dish in ModEntry.Dishes)
+        foreach (var dish in DishCatalog.Dishes)
         {
             var dishKey = NamingHelper.ToSnakeCase(dish.Key);
             Assert.Contains($"dish.{dishKey}.name", keys);
@@ -117,10 +118,21 @@ public sealed class ContentTests
     public void TranslationKeysUsedInCodeExistInDefaultLocale()
     {
         // Arrange
-        var source = File.ReadAllText(Path.Combine(ProjectRoot, "ModEntry.cs"));
-        var keysInCode = Regex.Matches(source, @"_translation\.Get\(""([^""]+)""")
-            .Select(match => match.Groups[1].Value)
+        var sourceFiles = Directory.GetFiles(ProjectRoot, "*.cs")
+            .Concat(Directory.GetFiles(Path.Combine(ProjectRoot, "Helpers"), "*.cs"))
+            .Concat(Directory.GetFiles(Path.Combine(ProjectRoot, "Models"), "*.cs"))
+            .Where(path => !path.Contains(Path.DirectorySeparatorChar + "tests" + Path.DirectorySeparatorChar))
             .ToArray();
+
+        var keysInCode = sourceFiles
+            .SelectMany(path =>
+            {
+                var source = File.ReadAllText(path);
+                return Regex.Matches(source, @"_translation\.Get\(""([^""]+)""")
+                    .Select(match => match.Groups[1].Value);
+            })
+            .ToArray();
+
         var localeKeys = LoadLocaleKeys("default.json");
 
         // Act
@@ -136,7 +148,7 @@ public sealed class ContentTests
     {
         // Arrange
         var assetsDir = Path.Combine(ProjectRoot, "assets");
-        var expectedFiles = ModEntry.Dishes
+        var expectedFiles = DishCatalog.Dishes
             .Select(dish => NamingHelper.ToSnakeCase(dish.Key) + ".png")
             .ToArray();
         var actualFiles = Directory.GetFiles(assetsDir, "*.png")
