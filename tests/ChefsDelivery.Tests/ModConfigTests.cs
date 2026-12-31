@@ -6,8 +6,15 @@ using Xunit;
 public sealed class ModConfigTests
 {
     [Fact]
-    public void DefaultOpenMenuKey_IsK()
+    public void DefaultOpenMenuKeyIsK()
     {
-        Assert.Equal(SButton.K, new ModConfig().OpenMenuKey);
+        // Arrange
+
+        // Act
+        var config = new ModConfig();
+        var openMenuKey = config.OpenMenuKey;
+
+        // Assert
+        Assert.Equal(SButton.K, openMenuKey);
     }
 }

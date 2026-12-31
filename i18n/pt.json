@@ -5,6 +5,7 @@
     "log.gmcm.not-detected": "Generic Mod Config Menu não detectado; configuração via menu não registrada.",
     "log.item.create-failed": "O item '{{itemId}}' não pôde ser criado e foi ignorado.",
     "log.menu.no-valid-items": "Nenhum item válido para o menu. Ele não será aberto.",
+    "log.horse-music.load-failed": "Falha ao carregar a música do cavalo: {{error}}.",
     "log.unlock.recipe": "O {{player}} desbloqueou a receita {{recipe}}.",
     "recipe.chefs_totem": "Totem do Chef",
     "mail.chefs_totem": "Robin:Oi!^^Encontrei um totem culinário bem estranho no Deserto de Calico... talvez interesse a você.^Se quiser, passe na loja mais tarde - estou vendendo a receita!^^-Robin",
@@ -21,5 +22,12 @@
     "dish.braveheart_soup.description": "Uma tigela fumegante de coragem! Fortalece o corpo e o espírito para enfrentar até as aventuras mais perigosas.",
 
     "config.open-menu-key.name": "Abrir menu do chef",
-    "config.open-menu-key.description": "Pressione esta tecla para chamar o chef do deserto e pedir uma refeição."
+    "config.open-menu-key.description": "Pressione esta tecla para chamar o chef do deserto e pedir uma refeição.",
+    "config.horse-music.name": "Música do cavalo",
+    "config.horse-music.description": "Ativa ou desativa a música especial enquanto estiver montado em um cavalo com o bônus ativo.",
+    "config.dish.tidal-feast-price": "Preço do Banquete das Marés",
+    "config.dish.enchanted-forest-picnic-price": "Preço do Piquenique da Floresta Encantada",
+    "config.dish.deep-delvers-stew-price": "Preço do Ensopado do Explorador das Profundezas",
+    "config.dish.bountiful-harvest-pie-price": "Preço da Torta da Colheita Farta",
+    "config.dish.braveheart-soup-price": "Preço da Sopa do Coração Valente"
 }
